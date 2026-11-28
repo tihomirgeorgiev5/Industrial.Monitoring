@@ -1,18 +1,22 @@
-﻿using Industrial.Monitoring.Api.Models;
+﻿using Industrial.Monitoring.Api.Data;
+using Industrial.Monitoring.Api.Models;
 using MQTTnet;
 using MQTTnet.Client;
 using System.Text;
 using System.Text.Json;
+
 
 namespace Industrial.Monitoring.Api.Services
 {
     public class TelemetryIngestService : BackgroundService
     {
         private readonly ILogger<TelemetryIngestService> _logger;
+        private readonly IServiceScopeFactory _scopeFactory;
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-        public TelemetryIngestService(ILogger<TelemetryIngestService> logger)
+        public TelemetryIngestService(ILogger<TelemetryIngestService> logger,IServiceScopeFactory scopeFactory)
         {
             _logger = logger;
+            _scopeFactory = scopeFactory;
         }
 
         protected override async Task ExecuteAsync(CancellationToken ct)
@@ -28,17 +32,30 @@ namespace Industrial.Monitoring.Api.Services
 
             _logger.LogInformation("Connected to MQTT broker");
 
-            client.ApplicationMessageReceivedAsync += e =>
+            client.ApplicationMessageReceivedAsync += async e =>
             {
                 var payload = Encoding.UTF8.GetString(e.ApplicationMessage.PayloadSegment);
 
                 var msg = JsonSerializer.Deserialize<TelemetryMessage>(payload, JsonOptions);
-                if (msg is null) return Task.CompletedTask;
+                if (msg is null) return;
 
                 _logger.LogInformation("{MachineId}: {Rpm} rpm, {Temp} °C, {Pressure} bar",
                     msg.MachineId, msg.Rpm, msg.Temperature, msg.Pressure);
 
-                return Task.CompletedTask;
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<MonitoringDbContext>();
+
+                db.Readings.Add(new Reading
+                {
+                    MachineId = msg.MachineId,
+                    Rpm = msg.Rpm,
+                    Temperature = msg.Temperature,
+                    Pressure = msg.Pressure,
+                    Timestamp = msg.Timestamp
+                });
+                await db.SaveChangesAsync(ct);
+
+
             };
 
             await client.SubscribeAsync(
