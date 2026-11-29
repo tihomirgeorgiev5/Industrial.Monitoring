@@ -10,6 +10,7 @@ builder.Services.AddHostedService<TelemetryIngestService>();
 
 builder.Services.AddDbContext<MonitoringDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
+builder.Services.AddSingleton<AlarmEvaluator>();
 
 var app = builder.Build();
 
