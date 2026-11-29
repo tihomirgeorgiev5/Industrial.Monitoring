@@ -8,5 +8,7 @@ namespace Industrial.Monitoring.Api.Data
         public MonitoringDbContext(DbContextOptions<MonitoringDbContext> options) : base(options) { }
 
         public DbSet<Reading> Readings => Set<Reading>();
+
+        public DbSet<Alarm> Alarms => Set<Alarm>();
     }
 }
