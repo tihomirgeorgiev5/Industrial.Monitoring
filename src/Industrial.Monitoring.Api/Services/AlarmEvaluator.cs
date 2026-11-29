@@ -28,7 +28,7 @@ namespace Industrial.Monitoring.Api.Services
             bool raise = previous is null || (previous == "Warning" && severity == "Critical");
 
             // 5. Remember the new level and, if needed, add an alarm
-            _active[key] = severity;
+            _active[key] = previous == "Critical" ? "Critical" : severity;
 
             if (raise)
             {

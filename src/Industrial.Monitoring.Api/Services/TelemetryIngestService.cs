@@ -12,11 +12,14 @@ namespace Industrial.Monitoring.Api.Services
     {
         private readonly ILogger<TelemetryIngestService> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
+
+        private readonly AlarmEvaluator _evaluator;
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-        public TelemetryIngestService(ILogger<TelemetryIngestService> logger,IServiceScopeFactory scopeFactory)
+        public TelemetryIngestService(ILogger<TelemetryIngestService> logger,IServiceScopeFactory scopeFactory,AlarmEvaluator evaluator)
         {
             _logger = logger;
             _scopeFactory = scopeFactory;
+            _evaluator = evaluator;
         }
 
         protected override async Task ExecuteAsync(CancellationToken ct)
@@ -39,6 +42,11 @@ namespace Industrial.Monitoring.Api.Services
                 var msg = JsonSerializer.Deserialize<TelemetryMessage>(payload, JsonOptions);
                 if (msg is null) return;
 
+                var alarms = _evaluator.Evaluate(msg);
+
+                foreach (var alarm in alarms)
+                    _logger.LogWarning("ALARM {Severity}: {Message}", alarm.Severity, alarm.Message);
+
                 _logger.LogInformation("{MachineId}: {Rpm} rpm, {Temp} °C, {Pressure} bar",
                     msg.MachineId, msg.Rpm, msg.Temperature, msg.Pressure);
 
@@ -53,6 +61,8 @@ namespace Industrial.Monitoring.Api.Services
                     Pressure = msg.Pressure,
                     Timestamp = msg.Timestamp
                 });
+
+                db.Alarms.AddRange(alarms);
                 await db.SaveChangesAsync(ct);
 
 
