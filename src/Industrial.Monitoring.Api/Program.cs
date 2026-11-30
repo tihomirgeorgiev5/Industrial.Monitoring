@@ -1,4 +1,5 @@
 using Industrial.Monitoring.Api.Data;
+using Industrial.Monitoring.Api.Hubs;
 using Industrial.Monitoring.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +13,8 @@ builder.Services.AddDbContext<MonitoringDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
 builder.Services.AddSingleton<AlarmEvaluator>();
 
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -19,6 +22,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<MonitoringDbContext>();
     db.Database.EnsureCreated();
 }
+
+app.MapHub<MonitoringHub>("/hubs/monitoring");
 
 app.MapGet("/", () => "Hello World!");
 
