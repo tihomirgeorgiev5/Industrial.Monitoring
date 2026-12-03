@@ -4,6 +4,8 @@ using MQTTnet;
 using MQTTnet.Client;
 using System.Text;
 using System.Text.Json;
+using Industrial.Monitoring.Api.Hubs;   // namespace of MonitoringHub
+using Microsoft.AspNetCore.SignalR;     // IHubContext and SendAsync
 
 
 namespace Industrial.Monitoring.Api.Services
@@ -12,14 +14,17 @@ namespace Industrial.Monitoring.Api.Services
     {
         private readonly ILogger<TelemetryIngestService> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
-
+        
         private readonly AlarmEvaluator _evaluator;
+
+        private readonly IHubContext<MonitoringHub> _hub;
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-        public TelemetryIngestService(ILogger<TelemetryIngestService> logger,IServiceScopeFactory scopeFactory,AlarmEvaluator evaluator)
+        public TelemetryIngestService(ILogger<TelemetryIngestService> logger,IServiceScopeFactory scopeFactory,AlarmEvaluator evaluator, IHubContext<MonitoringHub> hub)
         {
             _logger = logger;
             _scopeFactory = scopeFactory;
             _evaluator = evaluator;
+            _hub = hub;
         }
 
         protected override async Task ExecuteAsync(CancellationToken ct)
