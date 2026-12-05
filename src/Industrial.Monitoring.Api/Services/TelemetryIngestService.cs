@@ -69,6 +69,11 @@ namespace Industrial.Monitoring.Api.Services
 
                 db.Alarms.AddRange(alarms);
                 await db.SaveChangesAsync(ct);
+                await _hub.Clients.All.SendAsync("telemetry", msg, ct);
+
+                foreach (var alarm in alarms)
+                    await _hub.Clients.All.SendAsync("alarm", alarm, ct);
+
 
 
             };
