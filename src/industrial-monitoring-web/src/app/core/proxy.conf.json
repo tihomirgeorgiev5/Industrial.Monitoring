@@ -1,0 +1,7 @@
+{
+  "/hubs": {
+    "target": "http://localhost:5295",
+    "secure": false,
+    "ws": true
+  }
+}
