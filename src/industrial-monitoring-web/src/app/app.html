@@ -1,3 +1,10 @@
 @for (m of machines(); track m.machineId) {
   <p>{{ m.name }}: {{ m.rpm }} rpm, {{ m.temperature }} °C, {{ m.pressure }} bar</p>
 }
+
+<h2>Alarms</h2>
+
+@for (a of alarms(); track a.id) {
+  <p>{{ a.severity }}, {{ a.message }}, {{ a.raisedAt | date: 'HH:mm:ss' }}</p>
+}
+
