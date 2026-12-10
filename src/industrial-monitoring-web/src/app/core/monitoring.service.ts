@@ -1,16 +1,22 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { Alarm, MachineSnapshot } from './models';
+import { HttpClient} from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MonitoringService {
     // Latest reading per machine, keyed by machineId
     readonly machines = signal<Record<string, MachineSnapshot>>({});
 
+    private readonly http = inject(HttpClient);
+
     // Newest alarm first
     readonly alarms = signal<Alarm[]>([]);
 
     async start(): Promise<void> {
+        const history = await firstValueFrom(this.http.get<Alarm[]>('/api/alarms'));
+this.alarms.set(history);
         const connection = new signalR.HubConnectionBuilder()
             .withUrl('/hubs/monitoring')
             .withAutomaticReconnect()
