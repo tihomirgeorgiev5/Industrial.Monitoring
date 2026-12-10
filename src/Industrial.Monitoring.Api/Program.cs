@@ -27,4 +27,10 @@ app.MapHub<MonitoringHub>("/hubs/monitoring");
 
 app.MapGet("/", () => "Hello World!");
 
+app.MapGet("/api/alarms", async (MonitoringDbContext db) =>
+    await db.Alarms
+        .OrderByDescending(a => a.RaisedAt)
+        .Take(50)
+        .ToListAsync());
+
 app.Run();
