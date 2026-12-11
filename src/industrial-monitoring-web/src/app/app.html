@@ -1,6 +1,13 @@
-@for (m of machines(); track m.machineId) {
-  <p>{{ m.name }}: {{ m.rpm }} rpm, {{ m.temperature }} °C, {{ m.pressure }} bar</p>
-}
+<div class="machines">@for (m of machines(); track m.machineId) {
+  <mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>{{ m.name }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    {{ m.rpm }} rpm, {{ m.temperature }} °C, {{ m.pressure }} bar
+  </mat-card-content>
+</mat-card>
+}</div>
 
 <h2>Alarms</h2>
 

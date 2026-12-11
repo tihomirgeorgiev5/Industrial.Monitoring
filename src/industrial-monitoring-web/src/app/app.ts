@@ -1,10 +1,12 @@
+import { MatCardModule} from '@angular/material/card';
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { MonitoringService } from './core/monitoring.service';
 import { DatePipe } from '@angular/common';
 
+
 @Component({
   selector: 'app-root',
-  imports: [DatePipe],
+  imports: [DatePipe, MatCardModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
