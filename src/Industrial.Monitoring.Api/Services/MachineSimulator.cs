@@ -34,7 +34,7 @@ namespace Industrial.Monitoring.Api.Services
                 {
                     var left = _faultSecondsLeft.GetValueOrDefault(item.Id);
 
-                    if (left == 0 && _random.NextDouble() < 0.01)
+                    if (left == 0 && _random.NextDouble() < 0.2)
                     {
                         left = 30;  
                     }

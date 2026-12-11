@@ -3,3 +3,16 @@
   gap: 16px;
   flex-wrap: wrap;
 }
+
+.ok {
+   border-left: 6px solid #2e7d32; 
+}
+
+.warning {
+   border-left: 6px solid #f9a825; 
+}
+
+.critical { 
+  border-left: 6px solid #c62828;
+}
+

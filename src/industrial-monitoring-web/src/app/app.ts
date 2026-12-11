@@ -1,7 +1,8 @@
-import { MatCardModule} from '@angular/material/card';
+import { MatCardModule } from '@angular/material/card';
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { MonitoringService } from './core/monitoring.service';
 import { DatePipe } from '@angular/common';
+import { MachineSnapshot } from './core/models';
 
 
 @Component({
@@ -18,6 +19,16 @@ export class App implements OnInit {
   protected readonly machines = computed(() => Object.values(this.monitoring.machines()));
 
   protected readonly alarms = this.monitoring.alarms;
+
+  protected status(m: MachineSnapshot): 'ok' | 'warning' | 'critical' {
+    if (m.temperature >= 95 || m.pressure >= 9.5 || m.rpm >= 3700) {
+      return 'critical';
+    } else if (m.temperature >= 85 || m.pressure >= 8 || m.rpm >= 3300) {
+      return 'warning';
+    } else {
+      return 'ok';
+    }
+  }
 
   ngOnInit(): void {
     void this.monitoring.start();
