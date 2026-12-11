@@ -3,11 +3,12 @@ import { Component, OnInit, computed, inject } from '@angular/core';
 import { MonitoringService } from './core/monitoring.service';
 import { DatePipe } from '@angular/common';
 import { MachineSnapshot } from './core/models';
+import { MatToolbarModule } from '@angular/material/toolbar';
 
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, MatCardModule],
+  imports: [DatePipe, MatCardModule, MatToolbarModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

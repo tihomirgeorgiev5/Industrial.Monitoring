@@ -1,5 +1,10 @@
-<div class="machines">
-  @for (m of machines(); track m.machineId) {
+<mat-toolbar color="primary">
+  <span>Industrial.Monitoring</span>
+</mat-toolbar>
+
+<main class="content">
+  <div class="machines">
+    @for (m of machines(); track m.machineId) {
     <mat-card appearance="outlined" [class]="status(m)">
       <mat-card-header>
         <mat-card-title>{{ m.name }}</mat-card-title>
@@ -8,12 +13,12 @@
         {{ m.rpm }} rpm, {{ m.temperature }} °C, {{ m.pressure }} bar
       </mat-card-content>
     </mat-card>
-  }
-</div>
+    }
+  </div>
 
-<h2>Alarms</h2>
+  <h2>Alarms</h2>
 
-@for (a of alarms(); track a.id) {
+  @for (a of alarms(); track a.id) {
   <p>{{ a.severity }}, {{ a.message }}, {{ a.raisedAt | date: 'HH:mm:ss' }}</p>
-}
-
+  }
+</main>

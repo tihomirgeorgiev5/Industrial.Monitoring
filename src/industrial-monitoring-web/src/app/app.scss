@@ -16,3 +16,12 @@
   border-left: 6px solid #c62828;
 }
 
+.content {
+  padding: 16px;
+}
+
+mat-toolbar {
+  // Material 3 system tokens come from the theme set up in styles.scss
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
