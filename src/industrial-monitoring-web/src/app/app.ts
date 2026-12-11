@@ -4,11 +4,12 @@ import { MonitoringService } from './core/monitoring.service';
 import { DatePipe } from '@angular/common';
 import { MachineSnapshot } from './core/models';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTableModule } from '@angular/material/table';
 
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, MatCardModule, MatToolbarModule],
+  imports: [DatePipe, MatCardModule, MatToolbarModule, MatTableModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -30,6 +31,8 @@ export class App implements OnInit {
       return 'ok';
     }
   }
+
+  protected readonly alarmColumns = ['raisedAt', 'machineId', 'severity', 'message'];
 
   ngOnInit(): void {
     void this.monitoring.start();
