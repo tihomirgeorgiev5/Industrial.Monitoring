@@ -5,11 +5,12 @@ import { DatePipe } from '@angular/common';
 import { MachineSnapshot } from './core/models';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTableModule } from '@angular/material/table';
+import { TemperatureChart } from './temperature-chart/temperature-chart';
 
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, MatCardModule, MatToolbarModule, MatTableModule],
+  imports: [DatePipe, MatCardModule, MatToolbarModule, MatTableModule, TemperatureChart],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
