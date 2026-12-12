@@ -1,7 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { Alarm, MachineSnapshot } from './models';
-import { HttpClient} from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -14,9 +14,12 @@ export class MonitoringService {
     // Newest alarm first
     readonly alarms = signal<Alarm[]>([]);
 
+    // Recent readings per machine, used by the chart (oldest first)
+    readonly history = signal<Record<string, MachineSnapshot[]>>({});
+
     async start(): Promise<void> {
-        const history = await firstValueFrom(this.http.get<Alarm[]>('/api/alarms'));
-this.alarms.set(history);
+        const alarmHistory = await firstValueFrom(this.http.get<Alarm[]>('/api/alarms'));
+        this.alarms.set(alarmHistory);
         const connection = new signalR.HubConnectionBuilder()
             .withUrl('/hubs/monitoring')
             .withAutomaticReconnect()
@@ -26,6 +29,10 @@ this.alarms.set(history);
 
         connection.on('telemetry', (s: MachineSnapshot) => {
             this.machines.update(m => ({ ...m, [s.machineId]: s }));
+            this.history.update(h => ({
+                ...h,
+                [s.machineId]: [...(h[s.machineId] ?? []), s].slice(-120)
+            }));
         });
 
         //connection.on('alarm', ...) updates this.alarms (keep at most 50)
