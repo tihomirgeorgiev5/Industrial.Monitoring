@@ -20,7 +20,20 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<MonitoringDbContext>();
-    db.Database.EnsureCreated();
+
+    for (var attempt = 1; ; attempt++)
+    {
+        try
+        {
+            db.Database.EnsureCreated();
+            break; // success
+        }
+        catch (Exception) when (attempt < 10)
+        {
+            // Postgres may still be starting up: wait and retry
+            Thread.Sleep(TimeSpan.FromSeconds(3));
+        }
+    }
 }
 
 app.MapHub<MonitoringHub>("/hubs/monitoring");
