@@ -13,15 +13,18 @@ namespace Industrial.Monitoring.Api.Services
     public class TelemetryIngestService : BackgroundService
     {
         private readonly ILogger<TelemetryIngestService> _logger;
+
+        private readonly IConfiguration _configuration;
         private readonly IServiceScopeFactory _scopeFactory;
         
         private readonly AlarmEvaluator _evaluator;
 
         private readonly IHubContext<MonitoringHub> _hub;
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-        public TelemetryIngestService(ILogger<TelemetryIngestService> logger,IServiceScopeFactory scopeFactory,AlarmEvaluator evaluator, IHubContext<MonitoringHub> hub)
+        public TelemetryIngestService(ILogger<TelemetryIngestService> logger,IServiceScopeFactory scopeFactory,AlarmEvaluator evaluator, IConfiguration configuration, IHubContext<MonitoringHub> hub)
         {
             _logger = logger;
+            _configuration = configuration;
             _scopeFactory = scopeFactory;
             _evaluator = evaluator;
             _hub = hub;
@@ -33,7 +36,7 @@ namespace Industrial.Monitoring.Api.Services
             using var client = factory.CreateMqttClient();
 
             var options = new MqttClientOptionsBuilder()
-                .WithTcpServer("localhost", 1883)
+                .WithTcpServer(_configuration["Mqtt:Host"] ?? "localhost", int.Parse(_configuration["Mqtt:Port"] ?? "1883"))
                 .Build();
 
             await client.ConnectAsync(options, ct);

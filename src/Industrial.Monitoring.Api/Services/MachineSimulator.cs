@@ -8,11 +8,13 @@ namespace Industrial.Monitoring.Api.Services
     public class MachineSimulator : BackgroundService
     {
         private readonly ILogger<MachineSimulator> _logger;
+        private readonly IConfiguration _configuration;
         private readonly Random _random = new();
         private readonly Dictionary<string, int> _faultSecondsLeft = new();
-        public MachineSimulator(ILogger<MachineSimulator> logger)
+        public MachineSimulator(ILogger<MachineSimulator> logger, IConfiguration configuration)
         {
             _logger = logger;
+            _configuration = configuration;
         }
         protected override async Task ExecuteAsync(CancellationToken ct)
         {
@@ -20,7 +22,7 @@ namespace Industrial.Monitoring.Api.Services
             using var client = factory.CreateMqttClient();
 
             var options = new MqttClientOptionsBuilder()
-                .WithTcpServer("localhost", 1883)
+                .WithTcpServer(_configuration["Mqtt:Host"] ?? "localhost", int.Parse(_configuration["Mqtt:Port"] ?? "1883"))
                 .Build();
 
             await client.ConnectAsync(options, ct);
@@ -34,9 +36,9 @@ namespace Industrial.Monitoring.Api.Services
                 {
                     var left = _faultSecondsLeft.GetValueOrDefault(item.Id);
 
-                    if (left == 0 && _random.NextDouble() < 0.2)
+                    if (left == 0 && _random.NextDouble() < 0.01)
                     {
-                        left = 30;  
+                        left = 30;
                     }
                     bool inFault = left > 0;
                     if (inFault)
@@ -65,10 +67,11 @@ namespace Industrial.Monitoring.Api.Services
                 await Task.Delay(TimeSpan.FromSeconds(1), ct);
             }
 
+
         }
         private double Noise(double amplitude)
         {
             return (_random.NextDouble() - 0.5) * 2 * amplitude;
         }
-    }   
+    }
 }
