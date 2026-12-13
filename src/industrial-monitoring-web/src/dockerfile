@@ -1,0 +1,17 @@
+# Stage 1: build the Angular app
+FROM node:24 AS build
+WORKDIR /app
+# TODO: copy package*.json and run `npm ci` (installs exact versions, cached)
+COPY package*.json ./
+RUN npm ci
+# TODO: copy the rest and run `npx ng build`
+COPY . .
+RUN npx ng build
+
+# Stage 2: serve with nginx
+FROM nginx:alpine
+# TODO: copy nginx.conf to /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+# TODO: copy the build output from the "build" stage to /usr/share/nginx/html
+COPY --from=build /app/dist/industrial-monitoring-web/browser /usr/share/nginx/html
+EXPOSE 80
