@@ -33,6 +33,7 @@ export class TemperatureChart implements AfterViewInit {
       }));
 
       this.chart.setOption({
+        tooltip: { trigger: 'axis' },
         legend: {},
         series
       });
@@ -45,7 +46,7 @@ export class TemperatureChart implements AfterViewInit {
 
     this.chart.setOption({
       xAxis: { type: 'time' },
-      yAxis: { type: 'value', name: '°C' },
+      yAxis: { type: 'value', name: '°C', scale: true },
       series: []
     });
     // Re-fit the chart whenever its container changes size
