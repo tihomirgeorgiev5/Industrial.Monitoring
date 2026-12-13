@@ -13,5 +13,21 @@ services:
     ports: ["1883:1883"]
     volumes: ["./deploy/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
 
+  api:
+    build: ./src/Industrial.Monitoring.Api
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=industrial_monitoring;Username=monitor;Password=monitor_dev
+      Mqtt__Host: mqtt
+    depends_on:
+      - postgres
+      - mqtt
+
+  web:
+    build: ./src/industrial-monitoring-web
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
 volumes:
   pgdata:
